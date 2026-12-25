@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наладчик — помощник по компьютеру для Windows</title>
+<meta name="description" content="Наладчик — минималистичная утилита для настройки и улучшения Windows: 29 обратимых твиков, оптимизация игр, процессы, турбо-режим, автозагрузка, очистка и мониторинг комплектующих.">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23111111'/%3E%3Crect x='5' y='5' width='54' height='54' fill='none' stroke='%23D4AF37' stroke-width='3'/%3E%3Cpath d='M14 22h20M42 22h8M14 32h6M28 32h22M14 42h20M42 42h8' stroke='%23D4AF37' stroke-width='3' fill='none'/%3E%3Ccircle cx='38' cy='22' r='4' fill='%23D4AF37'/%3E%3Ccircle cx='24' cy='32' r='4' fill='%23D4AF37'/%3E%3Ccircle cx='38' cy='42' r='4' fill='%23D4AF37'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#111111; --panel:#181818; --panel-2:#1f1f1f; --line:#2e2e2e; --line-hi:#4a4a4a;
+    --text:#ece9df; --muted:#9b968a;
+    --gold:#c9a227; --gold-hi:#e2bf55; --gold-soft:#241f10; --gold-edge:#5e4f22;
+    --font:Cambria, "Palatino Linotype", Georgia, "Times New Roman", serif;
+    --mono:"Cascadia Code", Consolas, ui-monospace, monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:var(--font); font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  img{display:block; max-width:100%}
+  .wrap{width:min(1140px, calc(100% - 40px)); margin:0 auto}
+  section{scroll-margin-top:78px}
+
+  /* nav */
+  .nav{position:sticky; top:0; z-index:20; backdrop-filter:blur(12px);
+    background:color-mix(in srgb, var(--bg) 86%, transparent); border-bottom:1px solid var(--line)}
+  .nav-in{display:flex; align-items:center; gap:18px; height:62px}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; text-decoration:none; font-size:18px; letter-spacing:.01em; white-space:nowrap}
+  .brand svg{width:26px; height:26px; flex:none; color:var(--gold)}
+  .nav-links{display:flex; gap:22px; margin-left:auto; font-size:15px}
+  .nav-links a{color:var(--muted); text-decoration:none; transition:color .2s}
+  .nav-links a:hover{color:var(--gold-hi)}
+  .btn{display:inline-flex; align-items:center; gap:9px; padding:10px 18px; border-radius:2px;
+    font-family:inherit; font-size:15px; font-weight:600; text-decoration:none; cursor:pointer;
+    border:1px solid transparent; background:transparent; color:var(--text);
+    transition:background-color .2s, border-color .2s, color .2s}
+  .btn:focus-visible, a:focus-visible, button:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+  .btn svg{width:16px; height:16px; flex:none}
+  .btn-gold{background:var(--gold); color:#15120a; border-color:var(--gold)}
+  .btn-gold:hover{background:var(--gold-hi); border-color:var(--gold-hi)}
+  .btn-line{border-color:var(--line-hi)}
+  .btn-line:hover{border-color:var(--gold); color:var(--gold-hi)}
+  .btn-sm{padding:7px 12px; font-size:14px}
+
+  /* lang menu */
+  .lang{position:relative}
+  .lang-btn{padding:7px 11px}
+  .lang-btn svg{width:15px; height:15px}
+  .lang-menu{position:absolute; right:0; top:calc(100% + 8px); min-width:170px; padding:6px;
+    border:1px solid var(--line); background:var(--panel); box-shadow:0 20px 50px -24px #000; z-index:40; display:grid; gap:2px}
+  .lang-menu[hidden]{display:none}
+  .lang-menu button{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;
+    text-align:left; padding:8px 11px; border:0; background:transparent; color:var(--text); font:inherit; font-size:14.5px; cursor:pointer}
+  .lang-menu button:hover{background:var(--panel-2)}
+  .lang-menu button[aria-checked="true"]{color:var(--gold-hi)}
+  .lang-menu button[aria-checked="true"]::after{content:"\2713"; font-size:12px}
+
+  /* hero */
+  .hero{position:relative; overflow:hidden; padding:84px 0 64px; border-bottom:1px solid var(--line)}
+  .hero::before{content:""; position:absolute; right:-160px; top:-220px; width:600px; height:600px; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, color-mix(in srgb, var(--gold) 14%, transparent), transparent 68%)}
+  .hero-grid{position:relative; display:grid; grid-template-columns:1.04fr .96fr; gap:48px; align-items:center}
+  .kicker{display:inline-flex; align-items:center; gap:9px; font-size:13.5px; color:var(--muted);
+    border:1px solid var(--line); padding:5px 12px; background:var(--panel)}
+  .kicker i{width:6px; height:6px; background:var(--gold); display:block}
+  h1{font-size:clamp(34px, 4.6vw, 56px); line-height:1.08; letter-spacing:-.02em; margin:20px 0 16px; font-weight:700}
+  h1 .hl{color:var(--gold-hi)}
+  .lead{font-size:18px; color:var(--muted); max-width:54ch; margin:0 0 26px}
+  .cta-row{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px}
+  .cta-row .btn{padding:12px 20px; font-size:16px}
+  .fine{font-size:13.5px; color:var(--muted); margin:0}
+  .shot-frame{margin:0; border:1px solid var(--line-hi); background:var(--panel)}
+  .shot-bar{display:flex; align-items:center; gap:8px; padding:8px 12px; border-bottom:1px solid var(--line); font-size:13px; color:var(--muted)}
+  .shot-bar b{width:8px; height:8px; background:var(--gold); display:block}
+  .shot-frame img{width:100%; height:auto}
+
+  /* sections */
+  .sec{padding:64px 0 0}
+  h2{font-size:clamp(26px, 3vw, 36px); letter-spacing:-.015em; margin:0 0 8px; font-weight:700}
+  .sec-lead{color:var(--muted); margin:0 0 26px; max-width:64ch; font-size:16.5px}
+  .fgrid{display:grid; grid-template-columns:repeat(3, 1fr); gap:16px}
+  .fcard{border:1px solid var(--line); background:var(--panel); padding:20px 20px 18px}
+  .fcard h3{margin:0 0 6px; font-size:19px; display:flex; align-items:center; gap:10px}
+  .fcard h3 svg{width:19px; height:19px; flex:none; color:var(--gold)}
+  .fcard p{margin:0; color:var(--muted); font-size:14.5px}
+  .shots{display:grid; grid-template-columns:repeat(3, 1fr); gap:16px}
+  .shots figure{margin:0; border:1px solid var(--line); background:var(--panel)}
+  .shots img{width:100%; height:auto}
+  .shots figcaption{padding:8px 12px; border-top:1px solid var(--line); font-size:13.5px; color:var(--muted)}
+  .ways{display:grid; grid-template-columns:repeat(2, 1fr); gap:16px}
+  .way{border:1px solid var(--line); background:var(--panel); padding:22px}
+  .way h3{margin:0 0 8px; font-size:20px}
+  .way p{color:var(--muted); margin:0 0 18px; font-size:15px}
+  .note{margin:18px 0 0; border-left:2px solid var(--gold); padding:8px 0 8px 14px; color:var(--muted); font-size:14.5px}
+  .req{margin:10px 0 0; color:var(--muted); font-size:13.5px}
+
+  /* footer */
+  .foot{margin-top:72px; border-top:1px solid var(--line); padding:26px 0; color:var(--muted); font-size:14px}
+  .foot-in{display:flex; flex-wrap:wrap; gap:10px 22px; justify-content:space-between; align-items:center}
+  .foot a{color:var(--muted); text-decoration:none}
+  .foot a:hover{color:var(--gold-hi)}
+
+  @media (max-width:980px){
+    .hero-grid{grid-template-columns:1fr; gap:34px}
+    .fgrid{grid-template-columns:repeat(2, 1fr)}
+    .shots{grid-template-columns:repeat(2, 1fr)}
+  }
+  @media (max-width:760px){
+    .nav-links{display:none}
+    .nav-in{gap:10px}
+    .hero{padding:64px 0 44px}
+    .sec{padding:48px 0 0}
+  }
+  @media (max-width:620px){
+    .fgrid, .shots, .ways{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body id="top">
+
+<nav class="nav" aria-label="Наладчик">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><path d="M6 8h6M15 8h3M6 12h3M12 12h6M6 16h6M15 16h3"/><circle cx="13.5" cy="8" r="1.5" fill="currentColor" stroke="none"/><circle cx="10.5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="13.5" cy="16" r="1.5" fill="currentColor" stroke="none"/></svg>
+      <span>Наладчик</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features" data-i18n="nav.features">Возможности</a>
+      <a href="#shots" data-i18n="nav.shots">Скриншоты</a>
+      <a href="#install" data-i18n="nav.install">Установка</a>
+    </div>
+    <div class="lang">
+      <button class="btn btn-line btn-sm lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Язык">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+        <span id="langLabel">Русский</span>
+      </button>
+      <div class="lang-menu" id="langMenu" role="menu" hidden></div>
+    </div>
+    <a class="btn btn-line btn-sm" href="https://github.com/MRNerray/Naladchik" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.02c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.24 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+      <span>GitHub</span>
+    </a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker"><i></i><span data-i18n="hero.kicker">Наладчик 1.0.0 · Windows 10/11</span></span>
+      <h1 data-i18n-html="hero.title">Помощник по <span class="hl">компьютеру</span></h1>
+      <p class="lead" data-i18n="hero.lead">Минималистичная утилита для настройки и улучшения Windows: 29 обратимых твиков, оптимизация игр, управление процессами, турбо-режим, автозагрузка, очистка и мониторинг комплектующих.</p>
+      <div class="cta-row">
+        <a class="btn btn-gold" href="https://github.com/MRNerray/Naladchik/releases/latest/download/Naladchik-Setup-1.0.0.exe" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span data-i18n="hero.cta.download">Скачать установщик</span>
+        </a>
+        <a class="btn btn-line" href="https://github.com/MRNerray/Naladchik" target="_blank" rel="noopener" data-i18n="hero.cta.github">Исходный код</a>
+      </div>
+      <p class="fine" data-i18n="hero.fine">Windows 10/11 · .NET Framework 4.x · MIT</p>
+    </div>
+    <figure class="shot-frame">
+      <div class="shot-bar"><b></b><span>Наладчик — Система</span></div>
+      <img src="screenshots/01-system.png" alt="Наладчик — раздел «Система»" width="1220" height="800">
+    </figure>
+  </div>
+</header>
+
+<main>
+<section class="sec" id="features">
+  <div class="wrap">
+    <h2 data-i18n="features.h2">Что умеет</h2>
+    <p class="sec-lead" data-i18n="features.lead">Семь разделов — от мониторинга железа до тонкой настройки Windows. Все изменения обратимы.</p>
+    <div class="fgrid">
+      <article class="fcard">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l3-4 3 3 4-5"/></svg><span data-i18n="f.sys.t">Система</span></h3>
+        <p data-i18n="f.sys.d">Живые графики CPU, ОЗУ, GPU и температуры; карточки комплектующих: процессор, видеокарта, память, плата и BIOS, накопители, сеть, ОС.</p>
+      </article>
+      <article class="fcard">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-i18n="f.proc.t">Процессы</span></h3>
+        <p data-i18n="f.proc.d">Поиск, сортировка, приостановка, возобновление и завершение; системные процессы, критические службы и антивирусы защищены.</p>
+      </article>
+      <article class="fcard">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span data-i18n="f.turbo.t">Турбо-режим</span></h3>
+        <p data-i18n="f.turbo.d">Ctrl + Alt + T: обратимая пауза фоновых процессов, план питания «Максимальная производительность» и очистка ОЗУ перед игрой.</p>
+      </article>
+      <article class="fcard">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-i18n="f.tweak.t">Твики — 29</span></h3>
+        <p data-i18n="f.tweak.d">Игры, интерфейс, система, конфиденциальность: Game Mode, Game DVR, HAGS, Power Throttling, квант времени, SysMain, тёмная тема, телеметрия и другое.</p>
+      </article>
+      <article class="fcard">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg><span data-i18n="f.startup.t">Автозагрузка</span></h3>
+        <p data-i18n="f.startup.d">Единый список из реестра и папок автозагрузки: отключение и включение с резервной копией, добавление программ.</p>
+      </article>
+      <article class="fcard">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg><span data-i18n="f.util.t">Утилиты</span></h3>
+        <p data-i18n="f.util.d">Очистка временных файлов, корзины, кэша миниатюр и шейдеров, сброс DNS, проверка задержки, тест процессора, отчёты и быстрый запуск системных утилит.</p>
+      </article>
+      <article class="fcard">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg><span data-i18n="f.settings.t">Настройки</span></h3>
+        <p data-i18n="f.settings.d">Исключения турбо-режима, горячая клавиша, перезапуск от имени администратора.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="shots">
+  <div class="wrap">
+    <h2 data-i18n="shots.h2">Скриншоты</h2>
+    <p class="sec-lead" data-i18n="shots.lead">Интерфейс приложения: тёмная тема, строгий шрифт Cambria, без лишнего.</p>
+    <div class="shots">
+      <figure><img src="screenshots/01-system.png" alt="Система" loading="lazy"><figcaption data-i18n="f.sys.t">Система</figcaption></figure>
+      <figure><img src="screenshots/02-processes.png" alt="Процессы" loading="lazy"><figcaption data-i18n="f.proc.t">Процессы</figcaption></figure>
+      <figure><img src="screenshots/03-turbo.png" alt="Турбо-режим" loading="lazy"><figcaption data-i18n="f.turbo.t">Турбо-режим</figcaption></figure>
+      <figure><img src="screenshots/04-tweaks.png" alt="Твики" loading="lazy"><figcaption data-i18n="f.tweak.t">Твики — 29</figcaption></figure>
+      <figure><img src="screenshots/05-startup.png" alt="Автозагрузка" loading="lazy"><figcaption data-i18n="f.startup.t">Автозагрузка</figcaption></figure>
+      <figure><img src="screenshots/06-utilities.png" alt="Утилиты" loading="lazy"><figcaption data-i18n="f.util.t">Утилиты</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="install">
+  <div class="wrap">
+    <h2 data-i18n="install.h2">Установка</h2>
+    <p class="sec-lead" data-i18n="install.lead">Два способа начать — установщик или портативная версия.</p>
+    <div class="ways">
+      <article class="way">
+        <h3 data-i18n="inst.setup.t">Установщик</h3>
+        <p data-i18n="inst.setup.d">Мастер установки на русском: ярлыки в «Пуск» и на рабочем столе, деинсталлятор в «Установленных приложениях». Тихая установка: /VERYSILENT /NORESTART.</p>
+        <div class="cta-row" style="margin-bottom:0">
+          <a class="btn btn-gold" href="https://github.com/MRNerray/Naladchik/releases/latest/download/Naladchik-Setup-1.0.0.exe" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            <span data-i18n="hero.cta.download">Скачать установщик</span>
+          </a>
+        </div>
+      </article>
+      <article class="way">
+        <h3 data-i18n="inst.port.t">Портативная версия</h3>
+        <p data-i18n="inst.port.d">ZIP-архив: распакуйте в любую папку и запустите Naladchik.exe. Настройки и исключения хранятся рядом с программой.</p>
+        <div class="cta-row" style="margin-bottom:0">
+          <a class="btn btn-line" href="https://github.com/MRNerray/Naladchik/releases/latest/download/Naladchik-Portable-1.0.0.zip" target="_blank" rel="noopener" data-i18n="inst.btn.port">Скачать портативную</a>
+        </div>
+      </article>
+    </div>
+    <p class="note" data-i18n="inst.warn">Программа не подписана: при первом запуске SmartScreen может показать предупреждение — «Подробнее» → «Выполнить в любом случае».</p>
+    <p class="req" data-i18n="inst.req">Windows 10/11 · .NET Framework 4.x · для сборки — PowerShell и Inno Setup 6</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>© 2026 MRNerray · Critica</span>
+    <span>
+      <a href="https://github.com/MRNerray/Naladchik" target="_blank" rel="noopener">GitHub</a> ·
+      <a href="https://github.com/MRNerray/Naladchik/releases" target="_blank" rel="noopener" data-i18n="foot.releases">Релизы</a> ·
+      <a href="https://mrnerray.github.io/" target="_blank" rel="noopener">MRNerray</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var L = {"ru":{"page.title":"Наладчик — помощник по компьютеру для Windows","page.desc":"Наладчик — минималистичная утилита для настройки и улучшения Windows: 29 обратимых твиков, оптимизация игр, процессы, турбо-режим, автозагрузка, очистка и мониторинг комплектующих.","nav.features":"Возможности","nav.shots":"Скриншоты","nav.install":"Установка","lang.label":"Язык","hero.kicker":"Наладчик 1.0.0 · Windows 10/11","hero.title":"Помощник по <span class=\"hl\">компьютеру</span>","hero.lead":"Минималистичная утилита для настройки и улучшения Windows: 29 обратимых твиков, оптимизация игр, управление процессами, турбо-режим, автозагрузка, очистка и мониторинг комплектующих.","hero.cta.download":"Скачать установщик","hero.cta.github":"Исходный код","hero.fine":"Windows 10/11 · .NET Framework 4.x · MIT","features.h2":"Что умеет","features.lead":"Семь разделов — от мониторинга железа до тонкой настройки Windows. Все изменения обратимы.","f.sys.t":"Система","f.sys.d":"Живые графики CPU, ОЗУ, GPU и температуры; карточки комплектующих: процессор, видеокарта, память, плата и BIOS, накопители, сеть, ОС.","f.proc.t":"Процессы","f.proc.d":"Поиск, сортировка, приостановка, возобновление и завершение; системные процессы, критические службы и антивирусы защищены.","f.turbo.t":"Турбо-режим","f.turbo.d":"Ctrl + Alt + T: обратимая пауза фоновых процессов, план питания «Максимальная производительность» и очистка ОЗУ перед игрой.","f.tweak.t":"Твики — 29","f.tweak.d":"Игры, интерфейс, система, конфиденциальность: Game Mode, Game DVR, HAGS, Power Throttling, квант времени, SysMain, тёмная тема, телеметрия и другое.","f.startup.t":"Автозагрузка","f.startup.d":"Единый список из реестра и папок автозагрузки: отключение и включение с резервной копией, добавление программ.","f.util.t":"Утилиты","f.util.d":"Очистка временных файлов, корзины, кэша миниатюр и шейдеров, сброс DNS, проверка задержки, тест процессора, отчёты и быстрый запуск системных утилит.","f.settings.t":"Настройки","f.settings.d":"Исключения турбо-режима, горячая клавиша, перезапуск от имени администратора.","shots.h2":"Скриншоты","shots.lead":"Интерфейс приложения: тёмная тема, строгий шрифт Cambria, без лишнего.","install.h2":"Установка","install.lead":"Два способа начать — установщик или портативная версия.","inst.setup.t":"Установщик","inst.setup.d":"Мастер установки на русском: ярлыки в «Пуск» и на рабочем столе, деинсталлятор в «Установленных приложениях». Тихая установка: /VERYSILENT /NORESTART.","inst.port.t":"Портативная версия","inst.port.d":"ZIP-архив: распакуйте в любую папку и запустите Naladchik.exe. Настройки и исключения хранятся рядом с программой.","inst.btn.port":"Скачать портативную","inst.warn":"Программа не подписана: при первом запуске SmartScreen может показать предупреждение — «Подробнее» → «Выполнить в любом случае».","inst.req":"Windows 10/11 · .NET Framework 4.x · для сборки — PowerShell и Inno Setup 6","foot.releases":"Релизы"},"en":{"page.title":"Naladchik — PC assistant for Windows","page.desc":"Naladchik is a minimalist Windows tuning utility: 29 reversible tweaks, game optimization, process manager, turbo mode, startup manager, cleanup and hardware monitoring.","nav.features":"Features","nav.shots":"Screenshots","nav.install":"Install","lang.label":"Language","hero.kicker":"Naladchik 1.0.0 · Windows 10/11","hero.title":"A <span class=\"hl\">PC assistant</span> for Windows","hero.lead":"A minimalist utility for tuning and speeding up Windows: 29 reversible tweaks, game optimization, process management, turbo mode, startup manager, cleanup and hardware monitoring.","hero.cta.download":"Download installer","hero.cta.github":"Source code","hero.fine":"Windows 10/11 · .NET Framework 4.x · MIT","features.h2":"What it can do","features.lead":"Seven sections — from hardware monitoring to fine-tuning Windows. Every change is reversible.","f.sys.t":"System","f.sys.d":"Live CPU, RAM, GPU and temperature graphs; hardware cards: processor, graphics card, memory, motherboard and BIOS, drives, network, OS.","f.proc.t":"Processes","f.proc.d":"Search, sort, pause, resume and terminate; system processes, critical services and antivirus software are protected.","f.turbo.t":"Turbo mode","f.turbo.d":"Ctrl + Alt + T: reversible pause of background processes, High Performance power plan and RAM cleanup before a game.","f.tweak.t":"Tweaks — 29","f.tweak.d":"Gaming, interface, system, privacy: Game Mode, Game DVR, HAGS, Power Throttling, timer resolution, SysMain, dark theme, telemetry and more.","f.startup.t":"Startup","f.startup.d":"One list from the registry and Startup folders: disable and enable with a backup, add programs.","f.util.t":"Utilities","f.util.d":"Cleanup of temp files, Recycle Bin, thumbnail and shader caches, DNS flush, latency test, CPU benchmark, reports and quick launch of system tools.","f.settings.t":"Settings","f.settings.d":"Turbo mode exclusions, hotkey, restart as administrator.","shots.h2":"Screenshots","shots.lead":"The app interface: dark theme, a strict Cambria serif typeface, nothing extra.","install.h2":"Installation","install.lead":"Two ways to start — the installer or the portable version.","inst.setup.t":"Installer","inst.setup.d":"Russian-language setup wizard: Start menu and desktop shortcuts, uninstaller in Installed apps. Silent install: /VERYSILENT /NORESTART.","inst.port.t":"Portable version","inst.port.d":"A ZIP archive: unpack it anywhere and run Naladchik.exe. Settings and exclusions are stored next to the app.","inst.btn.port":"Download portable","inst.warn":"The app is not code-signed: on first launch SmartScreen may warn you — “More info” → “Run anyway”.","inst.req":"Windows 10/11 · .NET Framework 4.x · to build — PowerShell and Inno Setup 6","foot.releases":"Releases"},"de":{"page.title":"Naladchik — PC-Assistent für Windows","page.desc":"Naladchik ist ein minimalistisches Werkzeug zum Einstellen und Beschleunigen von Windows: 29 umkehrbare Tweaks, Spieloptimierung, Prozessverwaltung, Turbo-Modus, Autostart, Bereinigung und Hardware-Überwachung.","nav.features":"Funktionen","nav.shots":"Screenshots","nav.install":"Installation","lang.label":"Sprache","hero.kicker":"Naladchik 1.0.0 · Windows 10/11","hero.title":"PC-Assistent für <span class=\"hl\">Windows</span>","hero.lead":"Ein minimalistisches Werkzeug zum Einstellen und Beschleunigen von Windows: 29 umkehrbare Tweaks, Spieloptimierung, Prozessverwaltung, Turbo-Modus, Autostart, Bereinigung und Hardware-Überwachung.","hero.cta.download":"Installer herunterladen","hero.cta.github":"Quellcode","hero.fine":"Windows 10/11 · .NET Framework 4.x · MIT","features.h2":"Was es kann","features.lead":"Sieben Bereiche — von der Hardware-Überwachung bis zur Feinabstimmung von Windows. Alle Änderungen sind umkehrbar.","f.sys.t":"System","f.sys.d":"Live-Diagramme für CPU, RAM, GPU und Temperatur; Hardware-Karten: Prozessor, Grafikkarte, Speicher, Mainboard und BIOS, Laufwerke, Netzwerk, OS.","f.proc.t":"Prozesse","f.proc.d":"Suchen, sortieren, anhalten, fortsetzen und beenden; Systemprozesse, kritische Dienste und Virenschutz sind geschützt.","f.turbo.t":"Turbo-Modus","f.turbo.d":"Strg + Alt + T: umkehrbares Pausieren von Hintergrundprozessen, Energiesparplan „Höchstleistung“ und RAM-Bereinigung vor dem Spiel.","f.tweak.t":"Tweaks — 29","f.tweak.d":"Spiele, Oberfläche, System, Datenschutz: Game Mode, Game DVR, HAGS, Power Throttling, Timer-Auflösung, SysMain, dunkles Design, Telemetrie und mehr.","f.startup.t":"Autostart","f.startup.d":"Eine Liste aus Registry und Autostart-Ordnern: Deaktivieren und Aktivieren mit Sicherung, Programme hinzufügen.","f.util.t":"Werkzeuge","f.util.d":"Bereinigung von Temp-Dateien, Papierkorb, Miniatur- und Shader-Caches, DNS-Flush, Latenztest, CPU-Test, Berichte und Schnellstart der Systemtools.","f.settings.t":"Einstellungen","f.settings.d":"Turbo-Modus-Ausnahmen, Tastenkürzel, Neustart als Administrator.","shots.h2":"Screenshots","shots.lead":"Die Oberfläche der Anwendung: dunkles Design, strenge Cambria-Schrift, nichts Überflüssiges.","install.h2":"Installation","install.lead":"Zwei Wege zum Start — Installer oder portable Version.","inst.setup.t":"Installer","inst.setup.d":"Setup-Assistent auf Russisch: Verknüpfungen im Startmenü und auf dem Desktop, Deinstaller in „Installierte Apps“. Stille Installation: /VERYSILENT /NORESTART.","inst.port.t":"Portable Version","inst.port.d":"Ein ZIP-Archiv: irgendwo entpacken und Naladchik.exe starten. Einstellungen und Ausnahmen liegen neben dem Programm.","inst.btn.port":"Portable herunterladen","inst.warn":"Die App ist nicht signiert: beim ersten Start kann SmartScreen warnen — „Weitere Informationen“ → „Trotzdem ausführen“.","inst.req":"Windows 10/11 · .NET Framework 4.x · zum Bauen — PowerShell und Inno Setup 6","foot.releases":"Releases"},"fr":{"page.title":"Naladchik — assistant PC pour Windows","page.desc":"Naladchik est un utilitaire minimaliste pour régler et accélérer Windows : 29 réglages réversibles, optimisation des jeux, gestion des processus, mode Turbo, démarrage, nettoyage et surveillance du matériel.","nav.features":"Fonctionnalités","nav.shots":"Captures d'écran","nav.install":"Installation","lang.label":"Langue","hero.kicker":"Naladchik 1.0.0 · Windows 10/11","hero.title":"Un <span class=\"hl\">assistant PC</span> pour Windows","hero.lead":"Un utilitaire minimaliste pour régler et accélérer Windows : 29 réglages réversibles, optimisation des jeux, gestion des processus, mode Turbo, démarrage, nettoyage et surveillance du matériel.","hero.cta.download":"Télécharger l'installateur","hero.cta.github":"Code source","hero.fine":"Windows 10/11 · .NET Framework 4.x · MIT","features.h2":"Ce qu'il sait faire","features.lead":"Sept sections — de la surveillance du matériel au réglage fin de Windows. Chaque modification est réversible.","f.sys.t":"Système","f.sys.d":"Graphiques en direct du CPU, de la RAM, du GPU et des températures ; fiches matériel : processeur, carte graphique, mémoire, carte mère et BIOS, disques, réseau, OS.","f.proc.t":"Processus","f.proc.d":"Recherche, tri, suspension, reprise et arrêt ; les processus système, services critiques et antivirus sont protégés.","f.turbo.t":"Mode Turbo","f.turbo.d":"Ctrl + Alt + T : mise en pause réversible des processus d'arrière-plan, plan « Performances élevées » et nettoyage de la RAM avant une partie.","f.tweak.t":"Réglages — 29","f.tweak.d":"Jeux, interface, système, confidentialité : Game Mode, Game DVR, HAGS, Power Throttling, résolution du timer, SysMain, thème sombre, télémétrie et plus.","f.startup.t":"Démarrage","f.startup.d":"Une liste unique depuis le registre et les dossiers Démarrage : désactiver et réactiver avec sauvegarde, ajouter des programmes.","f.util.t":"Outils","f.util.d":"Nettoyage des fichiers temporaires, de la corbeille, des caches de miniatures et de shaders, vidage DNS, test de latence, test CPU, rapports et lancement rapide d'outils système.","f.settings.t":"Paramètres","f.settings.d":"Exclusions du mode Turbo, raccourci clavier, redémarrage en administrateur.","shots.h2":"Captures d'écran","shots.lead":"L'interface de l'application : thème sombre, police Cambria sobre, rien de superflu.","install.h2":"Installation","install.lead":"Deux façons de commencer — l'installateur ou la version portable.","inst.setup.t":"Installateur","inst.setup.d":"Assistant d'installation en russe : raccourcis dans le menu Démarrer et sur le bureau, désinstalleur dans Applications installées. Installation silencieuse : /VERYSILENT /NORESTART.","inst.port.t":"Version portable","inst.port.d":"Une archive ZIP : décompressez-la où vous voulez et lancez Naladchik.exe. Les réglages et exclusions restent à côté de l'application.","inst.btn.port":"Télécharger le portable","inst.warn":"L'application n'est pas signée : au premier lancement SmartScreen peut avertir — « Informations complémentaires » → « Exécuter quand même ».","inst.req":"Windows 10/11 · .NET Framework 4.x · pour compiler — PowerShell et Inno Setup 6","foot.releases":"Versions"},"es":{"page.title":"Naladchik — asistente de PC para Windows","page.desc":"Naladchik es una utilidad minimalista para ajustar y acelerar Windows: 29 ajustes reversibles, optimización de juegos, gestión de procesos, modo Turbo, inicio, limpieza y supervisión del hardware.","nav.features":"Funciones","nav.shots":"Capturas","nav.install":"Instalación","lang.label":"Idioma","hero.kicker":"Naladchik 1.0.0 · Windows 10/11","hero.title":"Un <span class=\"hl\">asistente de PC</span> para Windows","hero.lead":"Una utilidad minimalista para ajustar y acelerar Windows: 29 ajustes reversibles, optimización de juegos, gestión de procesos, modo Turbo, inicio, limpieza y supervisión del hardware.","hero.cta.download":"Descargar instalador","hero.cta.github":"Código fuente","hero.fine":"Windows 10/11 · .NET Framework 4.x · MIT","features.h2":"Qué hace","features.lead":"Siete secciones: desde la supervisión del hardware hasta el ajuste fino de Windows. Todos los cambios son reversibles.","f.sys.t":"Sistema","f.sys.d":"Gráficos en vivo de CPU, RAM, GPU y temperaturas; fichas de hardware: procesador, tarjeta gráfica, memoria, placa base y BIOS, discos, red, SO.","f.proc.t":"Procesos","f.proc.d":"Búsqueda, ordenación, pausa, reanudación y cierre; los procesos del sistema, servicios críticos y antivirus están protegidos.","f.turbo.t":"Modo Turbo","f.turbo.d":"Ctrl + Alt + T: pausa reversible de los procesos en segundo plano, plan «Alto rendimiento» y limpieza de la RAM antes de jugar.","f.tweak.t":"Ajustes — 29","f.tweak.d":"Juegos, interfaz, sistema, privacidad: Game Mode, Game DVR, HAGS, Power Throttling, resolución del temporizador, SysMain, tema oscuro, telemetría y más.","f.startup.t":"Inicio","f.startup.d":"Una lista única del registro y las carpetas de Inicio: desactivar y activar con copia de seguridad, añadir programas.","f.util.t":"Utilidades","f.util.d":"Limpieza de archivos temporales, papelera, cachés de miniaturas y shaders, vaciado de DNS, prueba de latencia, test de CPU, informes y acceso rápido a herramientas del sistema.","f.settings.t":"Ajustes","f.settings.d":"Exclusiones del modo Turbo, atajo de teclado, reinicio como administrador.","shots.h2":"Capturas","shots.lead":"La interfaz de la aplicación: tema oscuro, tipografía Cambria sobria, sin excesos.","install.h2":"Instalación","install.lead":"Dos formas de empezar: el instalador o la versión portátil.","inst.setup.t":"Instalador","inst.setup.d":"Asistente de instalación en ruso: accesos directos en Inicio y escritorio, desinstalador en Aplicaciones instaladas. Instalación silenciosa: /VERYSILENT /NORESTART.","inst.port.t":"Versión portátil","inst.port.d":"Un archivo ZIP: descomprímelo en cualquier carpeta y ejecuta Naladchik.exe. Los ajustes y exclusiones se guardan junto al programa.","inst.btn.port":"Descargar portátil","inst.warn":"La aplicación no está firmada: al primer inicio SmartScreen puede avisar: «Más información» → «Ejecutar de todas formas».","inst.req":"Windows 10/11 · .NET Framework 4.x · para compilar: PowerShell e Inno Setup 6","foot.releases":"Versiones"},"pt":{"page.title":"Naladchik — assistente de PC para Windows","page.desc":"Naladchik é um utilitário minimalista para ajustar e acelerar o Windows: 29 ajustes reversíveis, otimização de jogos, gerenciamento de processos, modo Turbo, inicialização, limpeza e monitoramento de hardware.","nav.features":"Recursos","nav.shots":"Capturas","nav.install":"Instalação","lang.label":"Idioma","hero.kicker":"Naladchik 1.0.0 · Windows 10/11","hero.title":"Um <span class=\"hl\">assistente de PC</span> para Windows","hero.lead":"Um utilitário minimalista para ajustar e acelerar o Windows: 29 ajustes reversíveis, otimização de jogos, gerenciamento de processos, modo Turbo, inicialização, limpeza e monitoramento de hardware.","hero.cta.download":"Baixar instalador","hero.cta.github":"Código-fonte","hero.fine":"Windows 10/11 · .NET Framework 4.x · MIT","features.h2":"O que ele faz","features.lead":"Sete seções — do monitoramento de hardware ao ajuste fino do Windows. Todas as alterações são reversíveis.","f.sys.t":"Sistema","f.sys.d":"Gráficos ao vivo de CPU, RAM, GPU e temperaturas; cartões de hardware: processador, placa de vídeo, memória, placa-mãe e BIOS, discos, rede, SO.","f.proc.t":"Processos","f.proc.d":"Pesquisa, ordenação, pausa, retomada e encerramento; processos do sistema, serviços críticos e antivírus são protegidos.","f.turbo.t":"Modo Turbo","f.turbo.d":"Ctrl + Alt + T: pausa reversível de processos em segundo plano, plano «Alto desempenho» e limpeza da RAM antes do jogo.","f.tweak.t":"Ajustes — 29","f.tweak.d":"Jogos, interface, sistema, privacidade: Game Mode, Game DVR, HAGS, Power Throttling, resolução do timer, SysMain, tema escuro, telemetria e mais.","f.startup.t":"Inicialização","f.startup.d":"Uma lista única do registro e das pastas de Inicialização: desativar e ativar com backup, adicionar programas.","f.util.t":"Utilitários","f.util.d":"Limpeza de arquivos temporários, lixeira, caches de miniaturas e shaders, limpeza de DNS, teste de latência, teste de CPU, relatórios e atalhos para ferramentas do sistema.","f.settings.t":"Configurações","f.settings.d":"Exclusões do modo Turbo, atalho de teclado, reinício como administrador.","shots.h2":"Capturas","shots.lead":"A interface do aplicativo: tema escuro, fonte Cambria sóbria, sem excessos.","install.h2":"Instalação","install.lead":"Duas formas de começar — o instalador ou a versão portátil.","inst.setup.t":"Instalador","inst.setup.d":"Assistente de instalação em russo: atalhos no menu Iniciar e na área de trabalho, desinstalador em Aplicativos instalados. Instalação silenciosa: /VERYSILENT /NORESTART.","inst.port.t":"Versão portátil","inst.port.d":"Um arquivo ZIP: extraia em qualquer pasta e execute Naladchik.exe. Configurações e exclusões ficam junto ao aplicativo.","inst.btn.port":"Baixar portátil","inst.warn":"O aplicativo não é assinado: na primeira execução o SmartScreen pode avisar — “Mais informações” → “Executar mesmo assim”.","inst.req":"Windows 10/11 · .NET Framework 4.x · para compilar — PowerShell e Inno Setup 6","foot.releases":"Versões"},"zh":{"page.title":"Naladchik — Windows 电脑助手","page.desc":"Naladchik 是一款极简的 Windows 调优工具：29 项可逆调整、游戏优化、进程管理、涡轮模式、启动项管理、清理与硬件监控。","nav.features":"功能","nav.shots":"截图","nav.install":"安装","lang.label":"语言","hero.kicker":"Naladchik 1.0.0 · Windows 10/11","hero.title":"Windows <span class=\"hl\">电脑助手</span>","hero.lead":"极简的 Windows 调优工具：29 项可逆调整、游戏优化、进程管理、涡轮模式、启动项管理、清理与硬件监控。","hero.cta.download":"下载安装程序","hero.cta.github":"源代码","hero.fine":"Windows 10/11 · .NET Framework 4.x · MIT","features.h2":"它能做什么","features.lead":"七个模块：从硬件监控到 Windows 细调。所有更改都可逆。","f.sys.t":"系统","f.sys.d":"CPU、内存、显卡和温度的实时图表；硬件卡片：处理器、显卡、内存、主板与 BIOS、存储、网络、系统。","f.proc.t":"进程","f.proc.d":"搜索、排序、暂停、恢复和结束；系统进程、关键服务和杀毒软件受到保护。","f.turbo.t":"涡轮模式","f.turbo.d":"Ctrl + Alt + T：可逆地暂停后台进程、切换至“高性能”电源计划并在游戏前清理内存。","f.tweak.t":"调整项 — 29","f.tweak.d":"游戏、界面、系统、隐私：Game Mode、Game DVR、HAGS、Power Throttling、计时器精度、SysMain、深色主题、遥测等。","f.startup.t":"启动项","f.startup.d":"统一列出注册表和启动文件夹中的项目：带备份的停用与启用，添加程序。","f.util.t":"实用工具","f.util.d":"清理临时文件、回收站、缩略图与着色器缓存，刷新 DNS，延迟测试，CPU 测试，报告以及快速启动系统工具。","f.settings.t":"设置","f.settings.d":"涡轮模式排除项、快捷键、以管理员身份重启。","shots.h2":"截图","shots.lead":"应用界面：深色主题、严谨的 Cambria 衬线字体，没有多余的东西。","install.h2":"安装","install.lead":"两种开始方式：安装程序或便携版。","inst.setup.t":"安装程序","inst.setup.d":"俄语安装向导：开始菜单与桌面快捷方式，在“已安装的应用”中提供卸载程序。静默安装：/VERYSILENT /NORESTART。","inst.port.t":"便携版","inst.port.d":"ZIP 压缩包：解压到任意文件夹并运行 Naladchik.exe。设置和排除项保存在程序旁边。","inst.btn.port":"下载便携版","inst.warn":"程序未签名：首次运行时 SmartScreen 可能提示——点击“更多信息”→“仍要运行”。","inst.req":"Windows 10/11 · .NET Framework 4.x · 自行构建需 PowerShell 与 Inno Setup 6","foot.releases":"发布"},"ja":{"page.title":"Naladchik — Windows 向け PC アシスタント","page.desc":"Naladchik は Windows を調整・高速化するミニマルなユーティリティ：29 個の元に戻せる調整項目、ゲーム最適化、プロセス管理、ターボ モード、スタートアップ管理、クリーニング、ハードウェア監視。","nav.features":"機能","nav.shots":"スクリーンショット","nav.install":"インストール","lang.label":"言語","hero.kicker":"Naladchik 1.0.0 · Windows 10/11","hero.title":"Windows 向け <span class=\"hl\">PC アシスタント</span>","hero.lead":"Windows を調整・高速化するミニマルなユーティリティ：29 個の元に戻せる調整項目、ゲーム最適化、プロセス管理、ターボ モード、スタートアップ管理、クリーニング、ハードウェア監視。","hero.cta.download":"インストーラーをダウンロード","hero.cta.github":"ソースコード","hero.fine":"Windows 10/11 · .NET Framework 4.x · MIT","features.h2":"できること","features.lead":"ハードウェア監視から Windows の細かな調整まで、7 つのセクション。すべての変更は元に戻せます。","f.sys.t":"システム","f.sys.d":"CPU・メモリ・GPU・温度のリアルタイム グラフ。プロセッサ、グラフィック カード、メモリ、マザーボードと BIOS、ドライブ、ネットワーク、OS のハードウェア カード。","f.proc.t":"プロセス","f.proc.d":"検索、並べ替え、一時停止、再開、終了。システム プロセス、重要なサービス、ウイルス対策ソフトは保護されます。","f.turbo.t":"ターボ モード","f.turbo.d":"Ctrl + Alt + T：バックグラウンド プロセスの一時停止（元に戻せます）、「高パフォーマンス」電源プラン、ゲーム前のメモリ解放。","f.tweak.t":"調整項目 — 29","f.tweak.d":"ゲーム、インターフェース、システム、プライバシー：Game Mode、Game DVR、HAGS、Power Throttling、タイマー分解能、SysMain、ダーク テーマ、テレメトリなど。","f.startup.t":"スタートアップ","f.startup.d":"レジストリとスタートアップ フォルダーの項目を一つのリストに：バックアップ付きの無効化・有効化、プログラムの追加。","f.util.t":"ユーティリティ","f.util.d":"一時ファイル、ごみ箱、サムネイルとシェーダーのキャッシュの削除、DNS キャッシュのクリア、ping テスト、CPU テスト、レポート、システム ツールのクイック起動。","f.settings.t":"設定","f.settings.d":"ターボ モードの除外リスト、ホットキー、管理者として再起動。","shots.h2":"スクリーンショット","shots.lead":"アプリのインターフェース：ダーク テーマ、落ち着いた Cambria のセリフ体、余計なものなし。","install.h2":"インストール","install.lead":"始める方法は 2 つ：インストーラーかポータブル版。","inst.setup.t":"インストーラー","inst.setup.d":"ロシア語のインストール ウィザード：スタート メニューとデスクトップにショートカット、インストール済みアプリにアンインストーラー。サイレント インストール：/VERYSILENT /NORESTART。","inst.port.t":"ポータブル版","inst.port.d":"ZIP アーカイブ：任意のフォルダーに展開して Naladchik.exe を実行。設定と除外リストはアプリと同じ場所に保存されます。","inst.btn.port":"ポータブル版をダウンロード","inst.warn":"アプリは署名されていません：初回起動時に SmartScreen が警告する場合があります — 「詳細情報」→「実行」。","inst.req":"Windows 10/11 · .NET Framework 4.x · ビルドには PowerShell と Inno Setup 6","foot.releases":"リリース"}};
+  var CODES = ["ru", "en", "de", "fr", "es", "pt", "zh", "ja"];
+  var NAMES = {ru: "Русский", en: "English", de: "Deutsch", fr: "Français", es: "Español", pt: "Português", zh: "中文", ja: "日本語"};
+  var cur = "ru";
+  var btn = document.getElementById("langBtn");
+  var menu = document.getElementById("langMenu");
+  var label = document.getElementById("langLabel");
+  function t(k) { return (L[cur] && L[cur][k]) || L.en[k] || k; }
+  function closeMenu() { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+  function applyLang(lg) {
+    if (!L[lg]) lg = "en";
+    cur = lg;
+    document.documentElement.lang = lg;
+    document.title = t("page.title");
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute("content", t("page.desc"));
+    document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
+    document.querySelectorAll("[data-i18n-html]").forEach(function (el) { el.innerHTML = t(el.getAttribute("data-i18n-html")); });
+    menu.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-checked", b.getAttribute("data-lang") === lg ? "true" : "false"); });
+    label.textContent = NAMES[lg] || lg;
+    btn.setAttribute("aria-label", t("lang.label"));
+    try { localStorage.setItem("naladchik-lang", lg); } catch (e) {}
+  }
+  CODES.forEach(function (code) {
+    var b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "menuitemradio"); b.setAttribute("data-lang", code); b.setAttribute("aria-checked", "false");
+    b.textContent = NAMES[code];
+    b.addEventListener("click", function () { applyLang(code); closeMenu(); btn.focus(); });
+    menu.appendChild(b);
+  });
+  btn.addEventListener("click", function () {
+    var open = menu.hidden; menu.hidden = !open; btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) { var c = menu.querySelector('button[aria-checked="true"]') || menu.querySelector("button"); if (c) c.focus(); }
+  });
+  document.addEventListener("click", function (e) { if (!menu.hidden && !e.target.closest(".lang")) closeMenu(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { closeMenu(); btn.focus(); } });
+  var saved = null; try { saved = localStorage.getItem("naladchik-lang"); } catch (e) {}
+  var navLang = (navigator.language || "ru").toLowerCase().slice(0, 2);
+  if (!L[navLang]) navLang = "en";
+  applyLang(saved && L[saved] ? saved : navLang);
+})();
+</script>
+</body>
+</html>
