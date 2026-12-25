@@ -1,0 +1,13 @@
+# Локальные файлы запуска и сборки в корне
+/Naladchik.exe
+/settings.ini
+/exclusions.txt
+/selftest.txt
+/.build/
+
+# IDE и временные файлы
+.vs/
+*.user
+*.tmp
+Thumbs.db
+desktop.ini
